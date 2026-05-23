@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MomsLog | My Daily Journey</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #fdf2f8; }
+        .log-card:first-child { border-left: 4px solid #ec4899; }
+    </style>
+</head>
+<body class="pb-20">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-10">
+        <div class="max-w-md mx-auto p-5 flex justify-between items-center">
+            <h1 class="text-xl font-semibold text-pink-600">🌸 My Pregnancy Log</h1>
+            <span id="entryCount" class="bg-pink-100 text-pink-600 text-xs font-bold px-2.5 py-0.5 rounded-full">0 Logs</span>
+        </div>
+    </header>
+
+    <main class="max-w-md mx-auto p-4 space-y-6">
+        
+        <!-- Add Entry Section -->
+        <section class="bg-white rounded-2xl shadow-sm p-5">
+            <h2 class="text-gray-700 font-medium mb-3">Today's Note</h2>
+            <textarea id="noteInput" rows="4" 
+                class="w-full p-3 border border-pink-100 rounded-xl focus:ring-2 focus:ring-pink-300 outline-none transition-all"
+                placeholder="How are you and baby feeling today?"></textarea>
+            <button onclick="saveEntry()" 
+                class="w-full mt-3 bg-pink-500 text-white font-semibold py-3 rounded-xl hover:bg-pink-600 active:scale-95 transition-all">
+                Save Daily Log
+            </button>
+        </section>
+
+        <!-- History Section -->
+        <section>
+            <div class="flex justify-between items-center mb-4 px-1">
+                <h2 class="text-gray-800 font-semibold text-lg">History</h2>
+                <button onclick="clearAll()" class="text-xs text-gray-400 hover:text-red-500">Clear All</button>
+            </div>
+            <div id="historyList" class="space-y-3">
+                <!-- Entries will appear here -->
+                <p id="emptyState" class="text-center text-gray-400 py-10">No logs yet. Start your journey above!</p>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Load data on start
+        document.addEventListener('DOMContentLoaded', displayEntries);
+
+        function saveEntry() {
+            const noteInput = document.getElementById('noteInput');
+            const noteText = noteInput.value.trim();
+
+            if (!noteText) {
+                alert("Please write something first!");
+                return;
+            }
+
+            const newEntry = {
+                id: Date.now(),
+                date: new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }),
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                text: noteText
+            };
+
+            // Get existing logs from LocalStorage
+            const logs = JSON.parse(localStorage.getItem('pregnancy_logs') || '[]');
+            
+            // Add new log to the beginning
+            logs.unshift(newEntry);
+            
+            // Save back to LocalStorage
+            localStorage.setItem('pregnancy_logs', JSON.stringify(logs));
+
+            // Clear input and refresh display
+            noteInput.value = '';
+            displayEntries();
+        }
+
+        function displayEntries() {
+            const historyList = document.getElementById('historyList');
+            const entryCountLabel = document.getElementById('entryCount');
+            const logs = JSON.parse(localStorage.getItem('pregnancy_logs') || '[]');
+            
+            entryCountLabel.innerText = `${logs.length} Logs`;
+
+            if (logs.length === 0) {
+                document.getElementById('emptyState').style.display = 'block';
+                historyList.innerHTML = ''; 
+                return;
+            }
+
+            document.getElementById('emptyState').style.display = 'none';
+            historyList.innerHTML = logs.map(log => `
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-pink-50 log-card">
+                    <div class="flex justify-between items-start mb-1">
+                        <span class="text-xs font-bold text-pink-500 uppercase tracking-wide">${log.date}</span>
+                        <span class="text-[10px] text-gray-400">${log.time}</span>
+                    </div>
+                    <p class="text-gray-700 text-sm leading-relaxed">${log.text}</p>
+                </div>
+            `).join('');
+        }
+
+        function clearAll() {
+            if (confirm("Are you sure you want to delete all history?")) {
+                localStorage.removeItem('pregnancy_logs');
+                displayEntries();
+            }
+        }
+    </script>
+
+</body>
+</html>
